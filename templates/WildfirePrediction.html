@@ -1,0 +1,430 @@
+﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanSuraksha — Wildfire Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <link rel="stylesheet" href="{{url_for('static', filename='css/shared.css')}}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/WildfirePrediction.css')}}">
+  <link rel="icon" href="{{url_for('static', filename='favicon.svg')}}" type="image/svg+xml">
+</head>
+<body class="dash-body">
+
+<!-- DASHBOARD NAVBAR -->
+<nav class="dash-navbar">
+  <div class="dash-nav-inner">
+    <a href="{{url_for('View.Home')}}" class="dash-brand">
+      <div class="nav-logo-ring"><i class="fa fa-tree"></i></div>
+      <span class="brand-name">VanSuraksha</span>
+    </a>
+    <div class="dash-nav-links">
+      <a href="{{url_for('View.FireAlerts')}}" class="dash-nav-link">
+        <i class="fa fa-fire"></i>Fire Alerts
+      </a>
+      <a href="{{url_for('View.WildfirePrediction')}}" class="dash-nav-link active">
+        <i class="fa fa-bolt"></i>Wildfire Forecast
+      </a>
+      <a href="{{url_for('View.LiveMonitor')}}" class="dash-nav-link">
+        <i class="fa fa-video"></i>Live Monitor
+      </a>
+    </div>
+    <a href="{{url_for('View.Home')}}" class="dash-nav-back">
+      <i class="fa fa-arrow-left"></i> Back to Home
+    </a>
+  </div>
+</nav>
+
+<div class="dash-content">
+
+  <!-- Page Header -->
+  <div class="dash-page-header">
+    <div class="dash-page-header-inner">
+      <div class="dash-page-icon"><i class="fa fa-bolt"></i></div>
+      <div>
+        <h1>Wildfire Prediction</h1>
+        <p>MODIS satellite data · Prophet time-series forecasting · India · 2014–2024</p>
+      </div>
+    </div>
+    {% if result %}
+    <div class="csv-badges">
+      {% for f in result.csv_files %}
+      <span class="csv-badge"><i class="fa fa-file-alt"></i> {{f}}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Error -->
+  {% if error %}
+  <div class="wp-error">
+    <i class="fa fa-exclamation-triangle"></i> {{error}}
+  </div>
+  {% endif %}
+
+  <!-- Config Form -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-sliders-h"></i> Configure Prediction</h2>
+    </div>
+    <form method="POST" action="{{url_for('View.WildfirePrediction')}}" onsubmit="showLoading()" class="wp-form">
+      <div class="wp-form-row">
+        <div class="wp-form-group">
+          <label><i class="fa fa-calendar"></i> Visualization Year</label>
+          <select name="year">
+            {% for y in range(2014, 2025) %}
+            <option value="{{y}}" {% if (result and result.year == y) or (not result and y == 2024) %}selected="selected"{% endif %}>{{y}}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="wp-form-group">
+          <label><i class="fa fa-calendar-alt"></i> Filter Month (Map)</label>
+          <select name="month">
+            <option value="" {% if result and not result.month %}selected="selected"{% endif %}>All Months</option>
+            {% for mn, ml in [(1,'January'),(2,'February'),(3,'March'),(4,'April'),(5,'May'),(6,'June'),(7,'July'),(8,'August'),(9,'September'),(10,'October'),(11,'November'),(12,'December')] %}
+            <option value="{{mn}}" {% if result and result.month == mn %}selected="selected"{% endif %}>{{ml}}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="wp-form-group wp-form-submit">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn-predict-wp">
+            <i class="fa fa-bolt"></i> Run Prediction
+          </button>
+        </div>
+      </div>
+      <p class="loading-hint" id="loadingHint" style="display:none;">
+        <i class="fa fa-spinner fa-spin"></i> Running Forecasting Model on MODIS data — this may take 20–60 seconds. Please wait…
+      </p>
+    </form>
+  </div>
+
+  <!-- Full-page loading overlay (shown while form is submitting) -->
+  <div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(6,95,70,.92);z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:18px;">
+    <div style="font-size:3rem;color:#fff;animation:fa-spin 1.2s linear infinite;"><i class="fa fa-spinner"></i></div>
+      <div style="color:#fff;font-size:1.2rem;font-weight:700;">Running Forecasting Model…</div>
+    <div style="color:#d1fae5;font-size:.95rem;">Loading MODIS satellite data &amp; generating charts. Please wait 20–60 seconds.</div>
+    <div style="width:260px;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;margin-top:8px;">
+      <div id="progressBar" style="height:100%;width:0%;background:#22c55e;border-radius:3px;transition:width .4s;"></div>
+    </div>
+  </div>
+
+  {% if result %}
+
+  <!-- Stats Row -->
+  <div class="wp-stats-grid">
+    <div class="wp-stat-card">
+      <div class="wp-stat-icon"><i class="fa fa-database"></i></div>
+      <span class="wp-stat-val">{{ "{:,}".format(result.total_records) }}</span>
+      <p>Total Fire Detections</p>
+    </div>
+    <div class="wp-stat-card">
+      <div class="wp-stat-icon"><i class="fa fa-graduation-cap"></i></div>
+      <span class="wp-stat-val">{{ "{:,}".format(result.train_size) }}</span>
+      <p>Training Days (2014–2023)</p>
+    </div>
+    <div class="wp-stat-card">
+      <div class="wp-stat-icon"><i class="fa fa-flask"></i></div>
+      <span class="wp-stat-val">{{ "{:,}".format(result.test_size) }}</span>
+      <p>Test Days (2024)</p>
+    </div>
+    <div class="wp-stat-card">
+      <div class="wp-stat-icon"><i class="fa fa-ruler"></i></div>
+      <span class="wp-stat-val">{{ result.mae }}</span>
+      <p>MAE (MW)</p>
+    </div>
+    <div class="wp-stat-card">
+      <div class="wp-stat-icon"><i class="fa fa-percent"></i></div>
+      <span class="wp-stat-val">{{ result.mape }}%</span>
+      <p>MAPE</p>
+    </div>
+  </div>
+
+  <!-- High Risk Alerts -->
+  {% if result.high_risk_list %}
+  <div class="dash-card" style="border: 1px solid #ff4500; background: linear-gradient(145deg, #2a0804 0%, #1a0502 100%);">
+    <div class="dash-card-header">
+      <h2 style="color: #ff8c00;"><i class="fa fa-exclamation-triangle"></i> Top Predicted High-Risk Alerts ({{ result.alert_timeframe }})</h2>
+    </div>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap; padding: 20px;">
+      {% for alert in result.high_risk_list %}
+      <div style="background-color: #1a0502; border: 1px solid #ff4500; padding: 15px; border-radius: 8px; flex: 1; min-width: 200px; text-align: center;">
+          <h4 style="color: white; margin: 0 0 10px 0;">📅 {{ alert.date }}</h4>
+          <div style="color: #ff4500; font-size: 24px; font-weight: bold;">
+              {{ alert.severity }} <span style="font-size: 14px; color: #aaa;">MW</span>
+          </div>
+          <div style="color: #888; font-size: 12px; margin-top: 5px;">Predicted FRP</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Charts -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-bar"></i> Monthly Average FRP — {{result.year}}</h2>
+    </div>
+    <div class="wp-chart-wrap">
+      <img src="data:image/png;base64,{{result.monthly_chart}}" alt="Monthly FRP Chart">
+    </div>
+  </div>
+
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-line"></i> Forecast vs Actual — {{result.year}}</h2>
+    </div>
+    <div class="wp-chart-wrap">
+      <img src="data:image/png;base64,{{result.forecast_chart}}" alt="Forecast vs Actual">
+    </div>
+  </div>
+
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-area"></i> Forecast vs Actual with 28-Day Rolling Average — {{result.year}}</h2>
+    </div>
+    <div class="wp-chart-wrap">
+      <img src="data:image/png;base64,{{result.rolling_chart}}" alt="Rolling Average Chart">
+    </div>
+  </div>
+
+  {% if result.components_chart %}
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-pie"></i> Historical Trend & Annual Seasonality</h2>
+    </div>
+    <div class="wp-chart-wrap">
+      <img src="data:image/png;base64,{{result.components_chart}}" alt="Trend and Seasonality Chart">
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Map -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-map-marker-alt"></i> Fire Hotspot Map — {{result.timeframe}}</h2>
+    </div>
+    <div class="wp-map-wrap">
+      <iframe src="{{ url_for('static', filename='graphs/wildfire_map.html') }}" title="Wildfire Hotspot Map" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- Placeholder -->
+  <div class="wp-info-card">
+    <div class="wp-info-icon"><i class="fa fa-fire-alt"></i></div>
+    <h3>Ready to Forecast</h3>
+    <p>Select a year and month above, then click <strong>Run Prediction</strong> to train the Prophet forecasting model on MODIS satellite fire data and visualise the results.</p>
+    <p style="margin-top:10px;">The model trains on 2014–2023 data and evaluates on 2024 data.</p>
+  </div>
+
+  {% endif %}
+
+  <!-- Independent Future Forecast Sections -->
+  {% if future_forecast %}
+  <div style="margin-top: 50px; margin-bottom: 50px;">
+    
+    <!-- Prominent Section Header Card -->
+    <div class="dash-card" style="border: 1px solid #ff8c00; background: linear-gradient(145deg, #2a0804 0%, #1a0502 100%); padding: 30px; margin-bottom: 30px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+      <h2 style="color: #ff8c00; font-size: 2em; font-weight: bold; margin-bottom: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">
+        <i class="fa fa-globe-asia"></i> Long-Term Future Wildfire Hazards
+      </h2>
+      <p style="color: #e2e8f0; font-size: 1.1em; margin: 0; font-weight: 500;">Based on globally trained predictive modeling of India's MODIS data (2014-2024).</p>
+    </div>
+
+    <!-- Side-by-Side Tables -->
+    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+        <!-- 2026 Section -->
+        <div style="flex: 1; min-width: 300px; padding: 20px; border-radius: 12px; background-color: #1a0502; border: 1px solid #444; box-shadow: 0 10px 15px rgba(0,0,0,0.3);">
+            <h3 style="color: #ff8c00; border-bottom: 1px solid #ff4500; padding-bottom: 15px; margin-top: 0;">2026 Hazard Forecast</h3>
+            <table style="width: 100%; color: #ccc; margin-top: 20px; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #444;">
+                        <th style="padding: 10px;">Month</th>
+                        <th style="padding: 10px;">FRP Value (MW)</th>
+                        <th style="padding: 10px;">Fire Intensity Class</th>
+                        <th style="padding: 10px;">Top Risk Region</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in future_forecast[2026] %}
+                    <tr style="border-bottom: 1px solid #333;">
+                        <td style="padding: 10px; font-size: 1.1em;">{{ item.month }}</td>
+                        <td style="padding: 10px; font-size: 1.1em;">
+                            {% set text_color = '#90ee90' %}
+                            {% if item.hazard_score >= 20 %}
+                                {% set text_color = '#ff4500' %}
+                            {% elif item.hazard_score >= 10 %}
+                                {% set text_color = '#ff8c00' %}
+                            {% endif %}
+                            {% set inline_style = "color: " ~ text_color ~ ";" %}
+                            <strong style="{{ inline_style }}">{{ item.hazard_score }} MW</strong>
+                        </td>
+                        <td style="padding: 10px;">
+                            {% if item.hazard_score >= 20 %}
+                            <span style="background: #dc2626; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">High</span>
+                            {% elif item.hazard_score >= 10 %}
+                            <span style="background: #f59e0b; color: black; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">Moderate</span>
+                            {% else %}
+                            <span style="background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">Low</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 10px; font-size: 0.95em; color: #ccc;">
+                            <i class="fa fa-map-marker-alt" style="color: #ff4500; margin-right: 5px;"></i> {{ item.state }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 2027 Section -->
+        <div style="flex: 1; min-width: 300px; padding: 20px; border-radius: 12px; background-color: #1a0502; border: 1px solid #444; box-shadow: 0 10px 15px rgba(0,0,0,0.3);">
+            <h3 style="color: #ff8c00; border-bottom: 1px solid #ff4500; padding-bottom: 15px; margin-top: 0;">2027 Hazard Forecast</h3>
+            <table style="width: 100%; color: #ccc; margin-top: 20px; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #444;">
+                        <th style="padding: 10px;">Month</th>
+                        <th style="padding: 10px;">FRP Value (MW)</th>
+                        <th style="padding: 10px;">Fire Intensity Class</th>
+                        <th style="padding: 10px;">Top Risk Region</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in future_forecast[2027] %}
+                    <tr style="border-bottom: 1px solid #333;">
+                        <td style="padding: 10px; font-size: 1.1em;">{{ item.month }}</td>
+                        <td style="padding: 10px; font-size: 1.1em;">
+                            {% set text_color = '#90ee90' %}
+                            {% if item.hazard_score >= 20 %}
+                                {% set text_color = '#ff4500' %}
+                            {% elif item.hazard_score >= 10 %}
+                                {% set text_color = '#ff8c00' %}
+                            {% endif %}
+                            {% set inline_style = "color: " ~ text_color ~ ";" %}
+                            <strong style="{{ inline_style }}">{{ item.hazard_score }} MW</strong>
+                        </td>
+                        <td style="padding: 10px;">
+                            {% if item.hazard_score >= 20 %}
+                            <span style="background: #dc2626; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">High</span>
+                            {% elif item.hazard_score >= 10 %}
+                            <span style="background: #f59e0b; color: black; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">Moderate</span>
+                            {% else %}
+                            <span style="background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">Low</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 10px; font-size: 0.95em; color: #ccc;">
+                            <i class="fa fa-map-marker-alt" style="color: #ff4500; margin-right: 5px;"></i> {{ item.state }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 12-Month Localised Forecast Form -->
+    <div class="dash-card" style="margin-top: 30px; border: 1px solid #444; background-color: #1a0502; box-shadow: 0 10px 15px rgba(0,0,0,0.3);">
+      <div class="dash-card-header" style="border-bottom: 1px solid #333;">
+        <h2 style="color: #ff8c00;"><i class="fa fa-map-marked-alt"></i> Localised 12-Month Forecast</h2>
+      </div>
+      <form method="POST" action="{{url_for('View.WildfirePrediction')}}" onsubmit="showLoading()" class="wp-form" style="padding: 20px;">
+        <div class="wp-form-row">
+          <div class="wp-form-group">
+            <label><i class="fa fa-map"></i> Select Region / State</label>
+            <select name="state" required>
+              <option value="" disabled selected="selected">-- Select a State to forecast next 12 months --</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Assam">Assam</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Himachal Pradesh">Himachal Pradesh</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Uttarakhand">Uttarakhand</option>
+            </select>
+          </div>
+          <div class="wp-form-group wp-form-submit">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn-predict-wp">
+              <i class="fa fa-bolt"></i> Run 12-Month Forecast
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if local_forecast %}
+    <!-- 12-Month Localised Forecast Results -->
+    <div class="dash-card" style="border: 1px solid #22c55e; background: linear-gradient(145deg, #022c16 0%, #011a0d 100%); margin-top: 20px;">
+      <div class="dash-card-header">
+        <h2 style="color: #22c55e;"><i class="fa fa-calendar-day"></i> 12-Month Forecast for {{ local_forecast.state_name }}</h2>
+      </div>
+      <div style="padding: 0 20px 20px 20px;">
+        <table style="width: 100%; color: #ccc; text-align: left; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px solid #444;">
+                    <th style="padding: 10px;">Month</th>
+                    <th style="padding: 10px;">FRP Value (MW)</th>
+                    <th style="padding: 10px;">Fire Intensity Class</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in local_forecast.forecast_data %}
+                <tr style="border-bottom: 1px solid #333;">
+                    <td style="padding: 10px; font-size: 1.1em; color: white;">{{ item.date }}</td>
+                    <td style="padding: 10px; font-size: 1.1em;">
+                        {% set text_color = '#90ee90' %}
+                        {% if item.hazard_score >= 20 %}
+                            {% set text_color = '#ff4500' %}
+                        {% elif item.hazard_score >= 10 %}
+                            {% set text_color = '#ff8c00' %}
+                        {% endif %}
+                        {% set style_attr = 'style="color: ' ~ text_color ~ ';"' %}
+                        <strong {{ style_attr | safe }}>{{ "%.1f" | format(item.hazard_score) }} MW</strong>
+                    </td>
+                    <td style="padding: 10px;">
+                        {% if item.hazard_score >= 20 %}
+                        <span style="background: #dc2626; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">High</span>
+                        {% elif item.hazard_score >= 10 %}
+                        <span style="background: #f59e0b; color: black; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">Moderate</span>
+                        {% else %}
+                        <span style="background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">Low</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+function showLoading() {
+  document.getElementById('loadingHint').style.display = 'block';
+  var overlay = document.getElementById('loadingOverlay');
+  overlay.style.display = 'flex';
+  // Animate progress bar over ~55 seconds
+  var bar = document.getElementById('progressBar');
+  var pct = 0;
+  var iv = setInterval(function() {
+    pct += (pct < 85 ? 1.4 : 0.15);
+    if (pct > 97) { clearInterval(iv); pct = 97; }
+    bar.style.width = pct + '%';
+  }, 800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanSuraksha — About</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+  <link rel="stylesheet" href="{{url_for('static', filename='css/shared.css')}}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/About_Style.css')}}">
+  <link rel="icon" href="{{url_for('static', filename='favicon.svg')}}" type="image/svg+xml">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="vs-navbar solid" id="vs-navbar">
+  <div class="nav-container">
+    <a href="{{url_for('View.Home')}}" class="nav-brand">
+      <div class="nav-logo-ring"><i class="fa fa-tree"></i></div>
+      <span class="nav-title">VanSuraksha</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{url_for('View.Home')}}" class="nav-link"><i class="fa fa-home"></i>Home</a></li>
+      <li><a href="{{url_for('View.About')}}" class="nav-link active"><i class="fa fa-tree"></i>About</a></li>
+      <li><a href="{{url_for('View.Home', _anchor='section3')}}" class="nav-link"><i class="fa fa-list-ul"></i>Services</a></li>
+      <li><a href="{{url_for('View.Home', _anchor='section6')}}" class="nav-link"><i class="fa fa-leaf"></i>News</a></li>
+    </ul>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="nav-mobile">
+    <a href="{{url_for('View.Home')}}"><i class="fa fa-home"></i>Home</a>
+    <a href="{{url_for('View.About')}}"><i class="fa fa-tree"></i>About</a>
+    <a href="{{url_for('View.Home', _anchor='section3')}}"><i class="fa fa-list-ul"></i>Services</a>
+    <a href="{{url_for('View.Home', _anchor='section6')}}"><i class="fa fa-leaf"></i>News</a>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="container">
+    <div class="page-hero-breadcrumb">
+      <a href="{{url_for('View.Home')}}">Home</a>
+      <i class="fa fa-angle-right"></i>
+      <span>About</span>
+    </div>
+    <h1>About VanSuraksha</h1>
+    <p>Protecting India's forests with AI-powered early detection</p>
+  </div>
+</div>
+
+<!-- ABOUT SECTION -->
+<section class="about-sec">
+  <div class="container">
+    <div class="about-grid" data-aos="fade-up">
+      <div class="about-img-col">
+        <div class="about-img-wrap">
+          <img src="/static/About_Image.jpeg" alt="Forest monitoring" loading="lazy">
+          <div class="about-floating-card">
+            <i class="fa fa-fire"></i>
+            <div>
+              <strong>Real-Time Detection</strong>
+              <span>Active 24/7</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-text-col">
+        <span class="section-label">Who We Are</span>
+        <h2 class="section-title">About <span class="text-gradient">VanSuraksha</span></h2>
+        <p class="about-p">VanSuraksha is an AI-powered real-time forest fire and smoke detection platform built to protect India's rich biodiversity. Our system enables early-stage wildfire detection, alerts first responders, and provides actionable intelligence to minimize damage to lives and ecosystems.</p>
+        <p class="about-p">The platform integrates cutting-edge deep learning models, satellite fire data, and live CCTV monitoring to deliver a comprehensive forest protection suite.</p>
+        <ul class="about-list">
+          <li><i class="fa fa-check-circle"></i>Drone-based and CCTV surveillance for fire ignition confirmation</li>
+          <li><i class="fa fa-check-circle"></i>AI fire detection module identifying specific fire and smoke patterns</li>
+          <li><i class="fa fa-check-circle"></i>Real-time alert system with image capture and timestamps</li>
+          <li><i class="fa fa-check-circle"></i>MODIS satellite data integration for wildfire trend forecasting</li>
+          <li><i class="fa fa-check-circle"></i>User-friendly dashboard for wildfire management and monitoring</li>
+        </ul>
+        <a href="{{url_for('View.Home', _anchor='section3')}}" class="btn-primary" style="margin-top:20px;">
+          <i class="fa fa-arrow-right"></i> Explore Services
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GOALS SECTION -->
+<section class="goals-sec">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Our Mission</span>
+      <h2 class="section-title">What VanSuraksha Is Doing</h2>
+      <p class="section-desc">Healthy forest ecosystems are critical for our communities and climate action. Forests are the lungs of our earth — VanSuraksha is working to protect and restore them.</p>
+    </div>
+    <div class="goals-grid" data-aos="fade-up" data-aos-delay="100">
+      <div class="goal-card">
+        <div class="goal-icon"><i class="fa fa-seedling"></i></div>
+        <h3>Forests Are Root of Life</h3>
+        <p>India has over 71 million hectares of forest cover, supporting biodiversity, livelihoods, and climate regulation. Protecting forests protects life itself.</p>
+      </div>
+      <div class="goal-card">
+        <div class="goal-icon"><i class="fa fa-exclamation-triangle"></i></div>
+        <h3>Deforestation Devastation</h3>
+        <p>Deforestation triggers erosion, climate change, and loss of biodiversity. Forest fires in India contribute significantly to tree cover loss each year.</p>
+      </div>
+      <div class="goal-card">
+        <div class="goal-icon"><i class="fa fa-cloud"></i></div>
+        <h3>Combat Climate Change</h3>
+        <p>Forests absorb carbon dioxide and release oxygen. When destroyed, they release stored carbon — worsening the climate crisis. VanSuraksha ensures early intervention.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE COMPARISON SLIDER -->
+<section class="comparison-sec">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-label">Visual Impact</span>
+      <h2 class="section-title">Before & After — Forest Fire Impact</h2>
+      <p class="section-desc">Drag the slider to see the devastating impact of forest fires on our landscape.</p>
+    </div>
+    <div id="image-comparison-slider" data-aos="fade-up" data-aos-delay="100">
+      <img src="/static/Free-download-Desktop-Fun-Cool-Forest-Wallpapers-1600x1067-.jpg" alt="before">
+      <div class="img-wrapper">
+        <img src="/static/4aa4bc94aa4da9048683e315c1b5cb65.jpg" alt="after">
+      </div>
+      <span class="label label-before">Before</span>
+      <span class="label label-after">After</span>
+      <div class="handle">
+        <div class="handle-line"></div>
+        <div class="handle-circle">
+          <i class="fa fa-angle-left"></i>
+          <i class="fa fa-angle-right"></i>
+        </div>
+        <div class="handle-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="vs-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <div class="footer-logo-ring"><i class="fa fa-tree"></i></div>
+          <span>VanSuraksha</span>
+        </div>
+        <p class="footer-desc">AI-powered forest protection platform preserving India's natural heritage through real-time fire detection.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="{{url_for('View.Home')}}">Home</a></li>
+          <li><a href="{{url_for('View.About')}}">About</a></li>
+          <li><a href="{{url_for('View.Home', _anchor='section3')}}">Services</a></li>
+          <li><a href="{{url_for('View.Home', _anchor='section6')}}">News</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="{{url_for('View.LiveMonitor')}}">Live Monitor</a></li>
+          <li><a href="{{url_for('View.FireAlerts')}}">Fire Alerts</a></li>
+          <li><a href="{{url_for('View.ModelTesting')}}">Model Testing</a></li>
+          <li><a href="{{url_for('View.WildfirePrediction')}}">Wildfire Forecast</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Technology</h4>
+        <ul>
+          <li><a href="#">YOLOv5 Detection</a></li>
+          <li><a href="#">InceptionV3 Model</a></li>
+          <li><a href="#">MODIS Satellite Data</a></li>
+          <li><a href="#">Prophet Forecasting</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 VanSuraksha — Preserving Forests to Sustain Life on Earth</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init({ duration: 700, once: true, offset: 80 });
+// Navbar scroll
+const navbar = document.getElementById('vs-navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+// Hamburger
+document.getElementById('nav-hamburger').addEventListener('click', function() {
+  this.classList.toggle('active');
+  document.getElementById('nav-mobile').classList.toggle('open');
+});
+
+// Image Comparison Slider
+const slider = document.getElementById('image-comparison-slider');
+if (slider) {
+  const handle = slider.querySelector('.handle');
+  const wrapper = slider.querySelector('.img-wrapper');
+  let isDragging = false;
+  function move(x) {
+    const rect = slider.getBoundingClientRect();
+    let pos = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+    wrapper.style.width = (pos * 100) + '%';
+    handle.style.left = (pos * 100) + '%';
+  }
+  handle.addEventListener('mousedown', () => isDragging = true);
+  window.addEventListener('mouseup', () => isDragging = false);
+  window.addEventListener('mousemove', e => { if (isDragging) move(e.clientX); });
+  handle.addEventListener('touchstart', () => isDragging = true, {passive:true});
+  window.addEventListener('touchend', () => isDragging = false);
+  window.addEventListener('touchmove', e => { if (isDragging) move(e.touches[0].clientX); }, {passive:true});
+  move(slider.getBoundingClientRect().left + slider.offsetWidth / 2);
+}
+</script>
+</body>
+</html>
+
+
+

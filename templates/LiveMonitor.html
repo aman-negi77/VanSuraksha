@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanSuraksha — Live Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <link rel="stylesheet" href="{{url_for('static', filename='css/shared.css')}}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/LiveMonitor.css')}}">
+  <link rel="icon" href="{{url_for('static', filename='favicon.svg')}}" type="image/svg+xml">
+</head>
+<body class="dash-body">
+
+<!-- DASHBOARD NAVBAR -->
+<nav class="dash-navbar">
+  <div class="dash-nav-inner">
+    <a href="{{url_for('View.Home')}}" class="dash-brand">
+      <div class="nav-logo-ring"><i class="fa fa-tree"></i></div>
+      <span class="brand-name">VanSuraksha</span>
+    </a>
+    <div class="dash-nav-links">
+      <a href="{{url_for('View.FireAlerts')}}" class="dash-nav-link">
+        <i class="fa fa-fire"></i>Fire Alerts
+      </a>
+      <a href="{{url_for('View.WildfirePrediction')}}" class="dash-nav-link">
+        <i class="fa fa-bolt"></i>Wildfire Forecast
+      </a>
+      <a href="{{url_for('View.LiveMonitor')}}" class="dash-nav-link active">
+        <i class="fa fa-video"></i>Live Monitor
+      </a>
+    </div>
+    <a href="{{url_for('View.Home')}}" class="dash-nav-back">
+      <i class="fa fa-arrow-left"></i> Back to Home
+    </a>
+  </div>
+</nav>
+
+<!-- PAGE CONTENT -->
+<div class="dash-content">
+
+  <!-- Page Header -->
+  <div class="dash-page-header">
+    <div class="dash-page-header-inner">
+      <div class="dash-page-icon"><i class="fa fa-video"></i></div>
+      <div>
+        <h1>Live Monitor</h1>
+        <p>Real-time AI-powered forest fire detection stream</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Card -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-sliders-h"></i> Stream Controls</h2>
+    </div>
+    <form method="post" action="{{url_for('View.tasks', _anchor='stream')}}" class="monitor-controls">
+      <button type="submit" name="stop" value="MONITOR" class="ctrl-btn ctrl-primary">
+        <i class="fa fa-play"></i><i class="fa fa-pause"></i> Monitor
+      </button>
+      <button type="submit" name="neg" value="NEGATIVE" class="ctrl-btn ctrl-secondary">
+        <i class="fa fa-photo-film"></i> Negative
+      </button>
+      <button type="submit" name="rec" value="RECORD" class="ctrl-btn ctrl-danger">
+        <i class="fa fa-video"></i> Record
+      </button>
+    </form>
+  </div>
+
+  <!-- Video Feed Card -->
+  <div class="dash-card" id="stream">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-circle" style="color:#ef4444;font-size:.65rem;"></i> Live Feed</h2>
+      <span class="dash-badge">Streaming</span>
+    </div>
+    <div class="video-wrap">
+      <img src="{{url_for('View.video_feed')}}" alt="Live Feed" class="video-feed">
+    </div>
+  </div>
+
+  <!-- Guidelines Card -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-info-circle"></i> Guidelines</h2>
+    </div>
+    <ol class="guidelines-list">
+      <li><strong>Monitor</strong> — Toggle between Start / Stop live monitoring</li>
+      <li><strong>Negative</strong> — Toggle between Negative and RGB camera output</li>
+      <li><strong>Record</strong> — Toggle between Start / Stop video recording</li>
+    </ol>
+  </div>
+
+</div>
+</body>
+</html>
+
+
+

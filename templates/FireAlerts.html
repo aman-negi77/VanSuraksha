@@ -1,0 +1,165 @@
+﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanSuraksha — Fire Alerts</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <link rel="stylesheet" href="{{url_for('static', filename='css/shared.css')}}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/FireAlerts.css')}}">
+  <link rel="icon" href="{{url_for('static', filename='favicon.svg')}}" type="image/svg+xml">
+</head>
+<body class="dash-body">
+
+<!-- DASHBOARD NAVBAR -->
+<nav class="dash-navbar">
+  <div class="dash-nav-inner">
+    <a href="{{url_for('View.Home')}}" class="dash-brand">
+      <div class="nav-logo-ring"><i class="fa fa-tree"></i></div>
+      <span class="brand-name">VanSuraksha</span>
+    </a>
+    <div class="dash-nav-links">
+      <a href="{{url_for('View.FireAlerts')}}" class="dash-nav-link active">
+        <i class="fa fa-fire"></i>Fire Alerts
+      </a>
+      <a href="{{url_for('View.WildfirePrediction')}}" class="dash-nav-link">
+        <i class="fa fa-bolt"></i>Wildfire Forecast
+      </a>
+      <a href="{{url_for('View.LiveMonitor')}}" class="dash-nav-link">
+        <i class="fa fa-video"></i>Live Monitor
+      </a>
+    </div>
+    <a href="{{url_for('View.Home')}}" class="dash-nav-back">
+      <i class="fa fa-arrow-left"></i> Back to Home
+    </a>
+  </div>
+</nav>
+
+<!-- PAGE CONTENT -->
+<div class="dash-content">
+
+  <!-- Page Header -->
+  <div class="dash-page-header">
+    <div class="dash-page-header-inner">
+      <div class="dash-page-icon"><i class="fa fa-fire"></i></div>
+      <div>
+        <h1>Fire Alerts</h1>
+        <p>Real-time detected fire events with images and timestamps</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts Table Card -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-table"></i> Alert Log</h2>
+      <span class="dash-badge">Live</span>
+    </div>
+    <div class="table-scroll">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fire Image</th>
+            <th>Time</th>
+            <th>Date</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts %}
+          <tr>
+            <td>{{ alert.id }}</td>
+            <td><img src="data:image/png;base64,{{ alert.image_path }}" alt="Fire" class="alert-img"></td>
+            <td>{{ alert.time }}</td>
+            <td>{{ alert.date }}</td>
+            <td>
+              {% if 'smoke' in (alert.detection_type or '')|lower %}
+                <span style="background:#4b5563; color:white; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold;"><i class="fa fa-cloud"></i> Smoke</span>
+              {% elif 'controlled' in (alert.detection_type or '')|lower %}
+                <span style="background:#059669; color:white; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold;"><i class="fa fa-fire-alt"></i> Controlled</span>
+              {% else %}
+                <span style="background:#ef4444; color:white; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold;"><i class="fa fa-fire"></i> Fire</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Chart Card -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-line"></i> Real-Time Fire Alerts Per Day</h2>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ctx = document.getElementById('chart').getContext('2d');
+let chart;
+function updateGraph(data) {
+  const dates = data.map(d => d.date);
+  const counts = data.map(d => d.count);
+  if (chart) {
+    chart.data.labels = dates;
+    chart.data.datasets[0].data = counts;
+    chart.update();
+  } else {
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: 'Fire Alerts',
+          data: counts,
+          borderWidth: 2.5,
+          backgroundColor: 'rgba(34,197,94,.12)',
+          borderColor: '#22c55e',
+          pointBackgroundColor: '#16a34a',
+          pointRadius: 4,
+          fill: true,
+          tension: 0.4,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: '#374151', font: { family: 'Plus Jakarta Sans', size: 13 } } },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Date', color: '#374151', font: { family: 'Plus Jakarta Sans', weight: '600' } },
+            ticks: { color: '#6b7280', font: { family: 'Plus Jakarta Sans' } },
+            grid: { color: 'rgba(0,0,0,.06)' }
+          },
+          y: {
+            title: { display: true, text: 'Alert Count', color: '#374151', font: { family: 'Plus Jakarta Sans', weight: '600' } },
+            ticks: { color: '#6b7280', font: { family: 'Plus Jakarta Sans' } },
+            grid: { color: 'rgba(0,0,0,.06)' }
+          }
+        }
+      }
+    });
+  }
+}
+function fetchData() {
+  $.getJSON('/data', function(data) { updateGraph(data); });
+}
+fetchData();
+setInterval(fetchData, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanSuraksha — Model Testing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <link rel="stylesheet" href="{{url_for('static', filename='css/shared.css')}}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/ModelTesting.css')}}">
+  <link rel="icon" href="{{url_for('static', filename='favicon.svg')}}" type="image/svg+xml">
+</head>
+<body class="dash-body">
+
+<!-- DASHBOARD NAVBAR -->
+<nav class="dash-navbar">
+  <div class="dash-nav-inner">
+    <a href="{{url_for('View.Home')}}" class="dash-brand">
+      <div class="nav-logo-ring"><i class="fa fa-tree"></i></div>
+      <span class="brand-name">VanSuraksha</span>
+    </a>
+    <div class="dash-nav-links">
+      <a href="{{url_for('View.FireAlerts')}}" class="dash-nav-link">
+        <i class="fa fa-fire"></i>Fire Alerts
+      </a>
+      <a href="{{url_for('View.ModelTesting')}}" class="dash-nav-link active">
+        <i class="fa fa-chart-line"></i>Model Testing
+      </a>
+      <a href="{{url_for('View.WildfirePrediction')}}" class="dash-nav-link">
+        <i class="fa fa-bolt"></i>Wildfire Forecast
+      </a>
+      <a href="{{url_for('View.LiveMonitor')}}" class="dash-nav-link">
+        <i class="fa fa-video"></i>Live Monitor
+      </a>
+    </div>
+    <a href="{{url_for('View.Home')}}" class="dash-nav-back">
+      <i class="fa fa-arrow-left"></i> Back to Home
+    </a>
+  </div>
+</nav>
+
+<div class="dash-content">
+
+  <!-- Page Header -->
+  <div class="dash-page-header">
+    <div class="dash-page-header-inner">
+      <div class="dash-page-icon"><i class="fa fa-brain"></i></div>
+      <div>
+        <h1>Model Testing</h1>
+        <p>InceptionV3 model evaluation metrics and prediction visualizations</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metric Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:linear-gradient(135deg,#22c55e,#059669)"><i class="fa fa-bullseye"></i></div>
+      <span class="metric-num">98<span class="metric-pct">%</span></span>
+      <p>Accuracy</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><i class="fa fa-crosshairs"></i></div>
+      <span class="metric-num">98<span class="metric-pct">%</span></span>
+      <p>Precision</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><i class="fa fa-redo"></i></div>
+      <span class="metric-num">98<span class="metric-pct">%</span></span>
+      <p>Recall</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:linear-gradient(135deg,#ef4444,#ec4899)"><i class="fa fa-star"></i></div>
+      <span class="metric-num">98<span class="metric-pct">%</span></span>
+      <p>F1 Score</p>
+    </div>
+  </div>
+
+  <!-- Accuracy Curve -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-area"></i> Model Accuracy Curve</h2>
+    </div>
+    <div class="graph-wrap">
+      <img src="{{ acc_plot_url }}" alt="Accuracy Plot">
+    </div>
+  </div>
+
+  <!-- Loss Curve -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-chart-area"></i> Model Loss Curve</h2>
+    </div>
+    <div class="graph-wrap">
+      <img src="{{ loss_plot_url }}" alt="Loss Plot">
+    </div>
+  </div>
+
+  <!-- Prediction Visualization -->
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2><i class="fa fa-eye"></i> Model Prediction Visualization</h2>
+    </div>
+
+    <div class="viz-section-label">On Training Set</div>
+    <div class="viz-grid">
+      <div class="viz-item">
+        <img class="viz-img myImg" src="/static/graphs/confusion_matrix_train.png" alt="Confusion Matrix Train">
+        <p>Confusion Matrix — Train</p>
+      </div>
+      <div class="viz-item">
+        <img class="viz-img myImg" src="/static/graphs/ROC_curve-train.png" alt="ROC Curve Train">
+        <p>ROC Curve — Train</p>
+      </div>
+    </div>
+
+    <div class="viz-section-label" style="margin-top:28px;">On Validation Set</div>
+    <div class="viz-grid">
+      <div class="viz-item">
+        <img class="viz-img myImg" src="/static/graphs/confusion_matrix_val.png" alt="Confusion Matrix Val">
+        <p>Confusion Matrix — Validation</p>
+      </div>
+      <div class="viz-item">
+        <img class="viz-img myImg" src="/static/graphs/ROC_curve-val.png" alt="ROC Curve Val">
+        <p>ROC Curve — Validation</p>
+      </div>
+    </div>
+
+    <div class="viz-section-label" style="margin-top:28px;">On Testing Set</div>
+    <div class="viz-grid">
+      <div class="viz-item">
+        <img class="viz-img myImg" src="/static/graphs/confusion_matrix_test.png" alt="Confusion Matrix Test">
+        <p>Confusion Matrix — Test</p>
+      </div>
+      <div class="viz-item">
+        <img class="viz-img myImg" src="/static/graphs/ROC_curve-test.png" alt="ROC Curve Test">
+        <p>ROC Curve — Test</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Image Modal -->
+<div id="imgModal" class="img-modal" style="display:none;">
+  <span class="img-modal-close" onclick="closeModal()">&times;</span>
+  <img id="modalImg" src="" alt="">
+</div>
+
+<script>
+document.querySelectorAll('.myImg').forEach(img => {
+  img.style.cursor = 'zoom-in';
+  img.addEventListener('click', () => {
+    document.getElementById('modalImg').src = img.src;
+    document.getElementById('imgModal').style.display = 'flex';
+  });
+});
+function closeModal() { document.getElementById('imgModal').style.display = 'none'; }
+document.getElementById('imgModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
+
+
+

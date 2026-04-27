@@ -1,0 +1,84 @@
+﻿/* VanSuraksha — About Page Styles */
+
+/* About Section */
+.about-sec { padding: 90px 0; background: #fff; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.about-img-wrap { position: relative; border-radius: var(--radius-lg); overflow: visible; }
+.about-img-wrap img { width: 100%; height: 400px; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); }
+.about-floating-card {
+  position: absolute; bottom: -20px; right: -20px;
+  background: #fff; border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-xl), 0 0 0 1px rgba(0,0,0,.04);
+  z-index: 2;
+}
+.about-floating-card i { font-size: 1.4rem; color: #ef4444; animation: fire-flicker 1.4s ease-in-out infinite; }
+@keyframes fire-flicker { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.9)} }
+.about-floating-card strong { display: block; font-size: .85rem; font-weight: 700; color: var(--fg); }
+.about-floating-card span { font-size: .75rem; color: var(--primary-dark); font-weight: 600; }
+.about-text-col { padding-left: 16px; }
+.about-p { color: var(--fg-muted); font-size: .97rem; line-height: 1.75; margin-bottom: 14px; }
+.about-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 22px 0; }
+.about-list li { display: flex; align-items: flex-start; gap: 10px; font-size: .9rem; color: var(--fg); }
+.about-list i { color: var(--primary); margin-top: 3px; flex-shrink: 0; }
+
+/* Goals Section */
+.goals-sec { padding: 90px 0; background: var(--grad-section); }
+.goals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.goal-card {
+  background: var(--card); border-radius: var(--radius-lg);
+  padding: 32px 24px; border: 1px solid var(--border);
+  transition: var(--transition); text-align: center;
+}
+.goal-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-green); border-color: rgba(34,197,94,.3); }
+.goal-icon {
+  width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 18px;
+  background: var(--grad-primary); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  box-shadow: var(--shadow-green);
+}
+.goal-card h3 { font-size: 1rem; font-weight: 700; color: var(--fg); margin-bottom: 10px; }
+.goal-card p  { font-size: .85rem; color: var(--fg-muted); line-height: 1.7; }
+
+/* Image Comparison Slider */
+.comparison-sec { padding: 90px 0; background: #fff; }
+#image-comparison-slider {
+  position: relative; overflow: hidden;
+  max-width: 900px; margin: 0 auto;
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-xl);
+  cursor: ew-resize; user-select: none;
+}
+#image-comparison-slider > img { width: 100%; display: block; max-height: 460px; object-fit: cover; }
+.img-wrapper {
+  position: absolute; top: 0; left: 0; width: 50%; height: 100%; overflow: hidden;
+}
+.img-wrapper img { width: 900px; max-width: none; height: 100%; object-fit: cover; }
+.label {
+  position: absolute; top: 16px;
+  background: rgba(0,0,0,.65); color: #fff;
+  padding: 4px 12px; border-radius: 20px; font-size: .78rem; font-weight: 700;
+}
+.label-before { left: 16px; }
+.label-after  { right: 16px; }
+.handle {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  height: 100%; display: flex; flex-direction: column; align-items: center; z-index: 3;
+}
+.handle-line { flex: 1; width: 3px; background: #fff; opacity: .85; }
+.handle-circle {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.35);
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: .78rem; color: var(--primary-dark); font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .about-grid  { grid-template-columns: 1fr; gap: 48px; }
+  .about-text-col { padding-left: 0; }
+  .about-floating-card { bottom: 10px; right: 10px; }
+}
+@media (max-width: 768px) {
+  .goals-grid { grid-template-columns: 1fr; }
+}

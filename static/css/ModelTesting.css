@@ -1,0 +1,45 @@
+﻿/* VanSuraksha — ModelTesting Page Styles */
+.dash-body { background: #f0f8ff; min-height: 100vh; }
+.dash-nav-back:hover { background: rgba(255,255,255,.12); color: #fff; }
+.dash-content { max-width: 1300px; margin: 0 auto; padding: 28px 24px 60px; }
+.dash-page-header { background: linear-gradient(135deg, #065f46 0%, #059669 100%); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 28px; }
+.dash-page-header-inner { display: flex; align-items: center; gap: 18px; }
+.dash-page-icon { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.18); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+.dash-page-header h1 { font-size: 1.55rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.dash-page-header p  { color: rgba(255,255,255,.72); font-size: .9rem; }
+.dash-card { background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.dash-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.dash-card-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--fg); display: flex; align-items: center; gap: 10px; }
+.dash-card-header h2 i { color: var(--primary); }
+
+/* Metric Cards */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+.metric-card { background: var(--card); border-radius: var(--radius-lg); padding: 24px 18px; text-align: center; border: 1px solid var(--border); box-shadow: var(--shadow-sm); transition: var(--transition); }
+.metric-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-green); }
+.metric-icon { width: 50px; height: 50px; border-radius: 14px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem; }
+.metric-num { font-size: 2.2rem; font-weight: 800; color: var(--primary-dark); }
+.metric-pct { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+.metric-card p { font-size: .82rem; font-weight: 600; color: var(--fg-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: .07em; }
+
+/* Graphs */
+.graph-wrap { text-align: center; }
+.graph-wrap img { max-width: 100%; border-radius: 10px; }
+
+/* Visualizations */
+.viz-section-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--primary-dark); background: var(--primary-light); padding: 5px 14px; border-radius: 20px; display: inline-block; margin-bottom: 16px; }
+.viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.viz-item { background: var(--bg); border-radius: 12px; padding: 16px; border: 1px solid var(--border); text-align: center; }
+.viz-img { width: 100%; border-radius: 8px; cursor: zoom-in; transition: var(--transition); }
+.viz-img:hover { transform: scale(1.02); }
+.viz-item p { font-size: .82rem; color: var(--fg-muted); margin-top: 10px; font-weight: 500; }
+
+/* Modal */
+.img-modal { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.img-modal img { max-width: 90vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.img-modal-close { position: absolute; top: 18px; right: 24px; color: #fff; font-size: 2rem; cursor: pointer; line-height: 1; opacity: .8; transition: var(--transition); }
+.img-modal-close:hover { opacity: 1; transform: scale(1.15); }
+
+@media (max-width: 768px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .viz-grid { grid-template-columns: 1fr; }
+}

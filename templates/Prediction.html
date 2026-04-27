@@ -1,0 +1,181 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanSuraksha — Image Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <link rel="stylesheet" href="{{url_for('static', filename='css/shared.css')}}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/Prediction.css')}}">
+  <link rel="icon" href="{{url_for('static', filename='favicon.svg')}}" type="image/svg+xml">
+</head>
+<body class="dash-body">
+
+<!-- NAVBAR -->
+<nav class="vs-navbar solid" id="vs-navbar">
+  <div class="nav-container">
+    <a href="{{url_for('View.Home')}}" class="nav-brand">
+      <div class="nav-logo-ring"><i class="fa fa-tree"></i></div>
+      <span class="nav-title">VanSuraksha</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{url_for('View.Home')}}" class="nav-link"><i class="fa fa-home"></i>Home</a></li>
+      <li><a href="{{url_for('View.About')}}" class="nav-link"><i class="fa fa-tree"></i>About</a></li>
+      <li><a href="{{url_for('View.Home', _anchor='section3')}}" class="nav-link active"><i class="fa fa-list-ul"></i>Services</a></li>
+    </ul>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="nav-mobile">
+    <a href="{{url_for('View.Home')}}"><i class="fa fa-home"></i>Home</a>
+    <a href="{{url_for('View.About')}}"><i class="fa fa-tree"></i>About</a>
+    <a href="{{url_for('View.Home', _anchor='section3')}}"><i class="fa fa-list-ul"></i>Services</a>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="container">
+    <div class="page-hero-breadcrumb">
+      <a href="{{url_for('View.Home')}}">Home</a>
+      <i class="fa fa-angle-right"></i>
+      <span>Image Prediction</span>
+    </div>
+    <h1>Fire & Smoke Detection</h1>
+    <p>Upload an image to detect the presence of fire or smoke using our <strong>YOLOv5</strong> detection model</p>
+  </div>
+</div>
+
+<!-- PREDICTION SECTION -->
+<section class="predict-sec">
+  <div class="container">
+
+    <!-- Upload Form -->
+    <div class="predict-card" data-aos="fade-up">
+      <div class="predict-card-header">
+        <div class="predict-card-icon"><i class="fa fa-upload"></i></div>
+        <div>
+          <h2>Upload Image for Prediction</h2>
+          <p>Supports JPG, PNG, and JPEG formats — powered by <strong>YOLOv5</strong></p>
+        </div>
+      </div>
+      <form action="{{url_for('View.get_output', _anchor='result')}}" method="post" enctype="multipart/form-data" class="upload-form">
+        <label class="file-drop-zone" for="imgInput" id="dropZone">
+          <i class="fa fa-cloud-upload-alt"></i>
+          <span class="drop-main">Click to browse or drag & drop</span>
+          <span class="drop-sub">JPG, PNG, JPEG — max 10MB</span>
+          <span class="drop-filename" id="dropFilename"></span>
+        </label>
+        <input type="file" name="my_image" id="imgInput" accept="image/*" style="display:none" onchange="updateFilename(this)">
+        <button type="submit" class="btn-predict">
+          <i class="fa fa-bolt"></i> Analyze Image
+        </button>
+      </form>
+    </div>
+
+    <!-- Result -->
+    {% if prediction %}
+    <div class="result-card" id="result">
+      <div class="result-card-header">
+        <div class="predict-card-icon"><i class="fa fa-eye"></i></div>
+        <div>
+          <h2>Detection Result</h2>
+          <p>AI model analysis output</p>
+        </div>
+      </div>
+      <div class="result-info" style="padding:24px 0;">
+        {% set is_fire = 'fire' in prediction|lower or 'smoke' in prediction|lower %}
+        <div class="result-badge {% if is_fire %}result-fire{% else %}result-safe{% endif %}">
+          <i class="fa {% if is_fire %}fa-fire{% else %}fa-check-circle{% endif %}"></i>
+          {{ prediction }} Detected
+        </div>
+        <p class="result-desc">
+          {% if is_fire %}
+          Our AI model has detected signs of <strong>fire or smoke</strong> in the uploaded image. Immediate action may be required. Please notify local forest authorities.
+          {% else %}
+          Our AI model did not detect any fire or smoke in this image. The forest area appears to be <strong>safe</strong>.
+          {% endif %}
+        </p>
+        <div class="result-confidence">
+          <span class="result-conf-label">Detection Confidence</span>
+          <div class="conf-bar"><div class="conf-fill" style="width:{{ confidence or 0 }}%"></div></div>
+          <span class="conf-pct">{% if confidence %}{{ confidence }}%{% else %}&lt; 25%{% endif %}</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="vs-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <div class="footer-logo-ring"><i class="fa fa-tree"></i></div>
+          <span>VanSuraksha</span>
+        </div>
+        <p class="footer-desc">AI-powered forest protection preserving India's natural heritage.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="{{url_for('View.Home')}}">Home</a></li>
+          <li><a href="{{url_for('View.About')}}">About</a></li>
+          <li><a href="{{url_for('View.Home', _anchor='section3')}}">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="{{url_for('View.LiveMonitor')}}">Live Monitor</a></li>
+          <li><a href="{{url_for('View.FireAlerts')}}">Fire Alerts</a></li>
+          <li><a href="{{url_for('View.WildfirePrediction')}}">Wildfire Forecast</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Tech Stack</h4>
+        <ul>
+          <li><a href="#">YOLOv5 Detection</a></li>
+          <li><a href="#">Flask + Python</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 VanSuraksha</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init({ duration: 700, once: true });
+window.addEventListener('scroll', () => {
+  document.getElementById('vs-navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+document.getElementById('nav-hamburger').addEventListener('click', function() {
+  this.classList.toggle('active');
+  document.getElementById('nav-mobile').classList.toggle('open');
+});
+function updateFilename(input) {
+  const name = input.files[0]?.name || '';
+  document.getElementById('dropFilename').textContent = name ? 'Selected: ' + name : '';
+  document.getElementById('dropZone').style.borderColor = name ? '#22c55e' : '';
+}
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragging'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragging');
+  const input = document.getElementById('imgInput');
+  input.files = e.dataTransfer.files;
+  updateFilename(input);
+});
+</script>
+</body>
+</html>
